@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crime Prediction System 2026-2030</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0d47a1, #1a237e);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #FF6B00;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            color: #bbdefb;
+            margin-bottom: 5px;
+        }
+        
+        .dashboard {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 900px) {
+            .dashboard {
+                flex-direction: column;
+            }
+        }
+        
+        .controls {
+            flex: 0 0 300px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .control-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #bbdefb;
+            font-weight: 600;
+        }
+        
+        select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid #FF6B00;
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            font-size: 16px;
+        }
+        
+        select option {
+            background: #1a237e;
+            color: white;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: #FF6B00;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            background: #FF9800;
+            transform: translateY(-2px);
+        }
+        
+        .btn-predict {
+            background: #4CAF50;
+            margin-top: 5px;
+        }
+        
+        .btn-predict:hover {
+            background: #2E7D32;
+        }
+        
+        .results {
+            flex: 1;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .trend-up {
+            color: #F44336;
+        }
+        
+        .trend-down {
+            color: #4CAF50;
+        }
+        
+        .prediction-badge {
+            background: #4CAF50;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            margin-left: 5px;
+        }
+        
+        .chart-box {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 25px;
+        }
+        
+        .chart-title {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        canvas {
+            width: 100% !important;
+            height: 350px !important;
+        }
+        
+        .predictions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .prediction-card {
+            background: rgba(76, 175, 80, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid rgba(76, 175, 80, 0.4);
+        }
+        
+        .pred-year {
+            font-size: 1.1rem;
+            color: #4CAF50;
+            margin-bottom: 5px;
+        }
+        
+        .pred-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid #FF6B00;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+            color: #bbdefb;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .year-buttons {
+            display: flex;
+            gap: 8px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        
+        .year-btn {
+            padding: 8px 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        
+        .year-btn:hover {
+            border-color: #FF6B00;
+        }
+        
+        .year-btn.prediction {
+            border-color: #4CAF50;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            background: rgba(255, 193, 7, 0.2);
+            border-left: 4px solid #FFC107;
+            color: #FFC107;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-shield-alt"></i> Crime Prediction System</h1>
+            <p class="subtitle">Predict crime trends for 2026-2030 using advanced analytics</p>
+            <p class="subtitle">Historical Data: 2015-2023 | Predictions: 2026-2030</p>
+        </header>
+        
+        <div class="dashboard">
+            <div class="controls">
+                <h2><i class="fas fa-sliders-h"></i> Controls</h2>
+                
+                <div class="control-group">
+                    <label><i class="fas fa-city"></i> City</label>
+                    <select id="citySelect">
+                        <option value="">Select City</option>
+                    </select>
+                </div>
+                
+                <div class="control-group">
+                    <label><i class="fas fa-exclamation-triangle"></i> Crime Type</label>
+                    <select id="crimeSelect">
+                        <option value="">Select Crime Type</option>
+                    </select>
+                </div>
+                
+                <div class="control-group">
+                    <label><i class="fas fa-calendar"></i> Year</label>
+                    <select id="yearSelect">
+                        <option value="">Select Year</option>
+                    </select>
+                </div>
+                
+                <div class="year-buttons" id="predictionButtons">
+                    <!-- Prediction year buttons will go here -->
+                </div>
+                
+                <button class="btn" onclick="analyze()">
+                    <i class="fas fa-chart-line"></i> Analyze & Predict
+                </button>
+                
+                <button class="btn btn-predict" onclick="showAllPredictions()">
+                    <i class="fas fa-crystal-ball"></i> Show All Predictions
+                </button>
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Analyzing data...</p>
+                </div>
+            </div>
+            
+            <div class="results">
+                <div id="alert" class="alert" style="display: none;">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Please select all options</span>
+                </div>
+                
+                <div class="stats" id="stats">
+                    <!-- Statistics will appear here -->
+                </div>
+                
+                <div class="chart-box">
+                    <h2 class="chart-title">
+                        <i class="fas fa-chart-line"></i> Crime Trends & Predictions
+                    </h2>
+                    <canvas id="crimeChart"></canvas>
+                </div>
+                
+                <div class="chart-box" id="allPredictions" style="display: none;">
+                    <h2 class="chart-title">
+                        <i class="fas fa-crystal-ball"></i> All Predictions (2026-2030)
+                    </h2>
+                    <div class="predictions" id="predictionsGrid">
+                        <!-- Predictions will appear here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p><i class="fas fa-info-circle"></i> Predictions are based on historical trend analysis</p>
+            <p>© 2024 Crime Prediction Analytics | Machine Learning System</p>
+        </footer>
+    </div>
+    
+    <script>
+        let chart = null;
+        let currentData = null;
+        
+        // Load when page loads
+        window.onload = async function() {
+            await loadData();
+            
+            // Set defaults
+            document.getElementById('citySelect').value = 'Mumbai';
+            document.getElementById('crimeSelect').value = 'Cyber Crime';
+            document.getElementById('yearSelect').value = '2026';
+            
+            // Load prediction buttons
+            loadPredictionButtons();
+            
+            // Auto analyze
+            setTimeout(() => {
+                if (document.getElementById('citySelect').value && 
+                    document.getElementById('crimeSelect').value && 
+                    document.getElementById('yearSelect').value) {
+                    analyze();
+                }
+            }, 500);
+        };
+        
+        async function loadData() {
+            try {
+                // Load cities
+                const citiesRes = await fetch('/api/cities');
+                const cities = await citiesRes.json();
+                const citySelect = document.getElementById('citySelect');
+                citySelect.innerHTML = '<option value="">Select City</option>';
+                cities.forEach(city => {
+                    citySelect.innerHTML += `<option value="${city}">${city}</option>`;
+                });
+                
+                // Load crime types
+                const crimesRes = await fetch('/api/crime-types');
+                const crimes = await crimesRes.json();
+                const crimeSelect = document.getElementById('crimeSelect');
+                crimeSelect.innerHTML = '<option value="">Select Crime Type</option>';
+                crimes.forEach(crime => {
+                    crimeSelect.innerHTML += `<option value="${crime}">${crime}</option>`;
+                });
+                
+                // Load years
+                const yearsRes = await fetch('/api/years');
+                const years = await yearsRes.json();
+                const yearSelect = document.getElementById('yearSelect');
+                yearSelect.innerHTML = '<option value="">Select Year</option>';
+                years.forEach(year => {
+                    const isPred = year >= 2026;
+                    yearSelect.innerHTML += `<option value="${year}">${year} ${isPred ? '(Prediction)' : ''}</option>`;
+                });
+                
+            } catch (error) {
+                showAlert('Error loading data', 'error');
+            }
+        }
+        
+        function loadPredictionButtons() {
+            const container = document.getElementById('predictionButtons');
+            container.innerHTML = '<div style="width:100%; margin-bottom:5px; color:#bbdefb; font-size:0.9rem;">Quick select prediction years:</div>';
+            
+            for (let year = 2026; year <= 2030; year++) {
+                container.innerHTML += `
+                    <button class="year-btn prediction" onclick="selectYear(${year})">
+                        ${year}
+                    </button>
+                `;
+            }
+        }
+        
+        function selectYear(year) {
+            document.getElementById('yearSelect').value = year;
+            analyze();
+        }
+        
+        async function analyze() {
+            const city = document.getElementById('citySelect').value;
+            const crime = document.getElementById('crimeSelect').value;
+            const year = document.getElementById('yearSelect').value;
+            
+            if (!city || !crime || !year) {
+                document.getElementById('alert').style.display = 'flex';
+                return;
+            }
+            
+            document.getElementById('alert').style.display = 'none';
+            document.getElementById('loading').style.display = 'block';
+            
+            try {
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        city: city,
+                        crime_type: crime,
+                        year: parseInt(year)
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    showAlert(data.error);
+                    return;
+                }
+                
+                currentData = data;
+                updateStats(data);
+                updateChart(data);
+                
+            } catch (error) {
+                showAlert('Error: ' + error.message);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+        
+        function updateStats(data) {
+            const isPred = data.is_prediction;
+            const container = document.getElementById('stats');
+            
+            container.innerHTML = `
+                <div class="stat-card">
+                    <div>${isPred ? 'Prediction Year' : 'Analysis Year'}</div>
+                    <div class="stat-value">${data.selected_year}</div>
+                    ${isPred ? '<div class="prediction-badge">Prediction</div>' : '<div>Historical</div>'}
+                </div>
+                
+                <div class="stat-card">
+                    <div>${isPred ? 'Predicted Incidents' : 'Reported Incidents'}</div>
+                    <div class="stat-value">${data.current_incidents.toLocaleString()}</div>
+                    <div>${isPred ? 'Estimated' : 'Actual'}</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div>Trend</div>
+                    <div class="stat-value ${data.change_percentage > 0 ? 'trend-up' : 'trend-down'}">
+                        ${data.change_percentage > 0 ? '+' : ''}${data.change_percentage}%
+                    </div>
+                    <div style="color: ${data.trend === 'increasing' ? '#F44336' : '#4CAF50'};">
+                        <i class="fas fa-arrow-${data.trend === 'increasing' ? 'up' : 'down'}"></i>
+                        ${data.trend === 'increasing' ? 'Increasing' : 'Decreasing'}
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div>Vs 5-Year Average</div>
+                    <div class="stat-value ${data.vs_5yr_percentage > 0 ? 'trend-up' : 'trend-down'}">
+                        ${data.vs_5yr_percentage > 0 ? '+' : ''}${data.vs_5yr_percentage}%
+                    </div>
+                    <div>Avg: ${Math.round(data.avg_5yr).toLocaleString()}</div>
+                </div>
+            `;
+        }
+        
+        function updateChart(data) {
+            const ctx = document.getElementById('crimeChart').getContext('2d');
+            
+            // Destroy old chart
+            if (chart) {
+                chart.destroy();
+            }
+            
+            // Prepare data
+            const years = data.all_data.map(d => d.year);
+            const incidents = data.all_data.map(d => d.incidents);
+            const types = data.all_data.map(d => d.type);
+            
+            // Create gradients
+            const histGradient = ctx.createLinearGradient(0, 0, 0, 300);
+            histGradient.addColorStop(0, 'rgba(255, 107, 0, 0.8)');
+            histGradient.addColorStop(1, 'rgba(255, 107, 0, 0.1)');
+            
+            const predGradient = ctx.createLinearGradient(0, 0, 0, 300);
+            predGradient.addColorStop(0, 'rgba(76, 175, 80, 0.8)');
+            predGradient.addColorStop(1, 'rgba(76, 175, 80, 0.1)');
+            
+            // Create datasets
+            const histData = [];
+            const predData = [];
+            const histBg = [];
+            const predBg = [];
+            
+            data.all_data.forEach((item, i) => {
+                if (item.type === 'historical') {
+                    histData.push(item.incidents);
+                    histBg.push(histGradient);
+                    predData.push(null);
+                    predBg.push('transparent');
+                } else {
+                    predData.push(item.incidents);
+                    predBg.push(predGradient);
+                    histData.push(null);
+                    histBg.push('transparent');
+                }
+            });
+            
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: years,
+                    datasets: [
+                        {
+                            label: 'Historical Data',
+                            data: histData,
+                            borderColor: '#FF6B00',
+                            backgroundColor: histBg,
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Predictions',
+                            data: predData,
+                            borderColor: '#4CAF50',
+                            backgroundColor: predBg,
+                            borderWidth: 3,
+                            borderDash: [5, 5],
+                            fill: true,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: 'white',
+                                font: {
+                                    size: 14
+                                }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            titleColor: 'white',
+                            bodyColor: 'white',
+                            callbacks: {
+                                label: function(context) {
+                                    const year = years[context.dataIndex];
+                                    const isPred = year >= 2026;
+                                    return `${context.dataset.label}: ${context.parsed.y.toLocaleString()} incidents ${isPred ? '(Predicted)' : ''}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: 'white'
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: 'white',
+                                callback: function(value) {
+                                    return value.toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function showAllPredictions() {
+            if (!currentData || !currentData.predictions) {
+                showAlert('Please analyze data first');
+                return;
+            }
+            
+            const container = document.getElementById('allPredictions');
+            const grid = document.getElementById('predictionsGrid');
+            
+            grid.innerHTML = '';
+            
+            currentData.predictions.forEach(pred => {
+                grid.innerHTML += `
+                    <div class="prediction-card">
+                        <div class="pred-year">${pred.year}</div>
+                        <div class="pred-value">${pred.predicted.toLocaleString()}</div>
+                        <div>Predicted Incidents</div>
+                        <div style="margin-top: 5px; font-size: 0.9rem; color: #bbdefb;">
+                            Monthly: ~${Math.round(pred.predicted / 12).toLocaleString()}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.style.display = 'block';
+            container.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function showAlert(message) {
+            const alert = document.getElementById('alert');
+            alert.querySelector('span').textContent = message;
+            alert.style.display = 'flex';
+            
+            setTimeout(() => {
+                alert.style.display = 'none';
+            }, 5000);
+        }
+        
+        // Auto-analyze when selections change
+        document.getElementById('citySelect').addEventListener('change', function() {
+            if (this.value && document.getElementById('crimeSelect').value && document.getElementById('yearSelect').value) {
+                analyze();
+            }
+        });
+        
+        document.getElementById('crimeSelect').addEventListener('change', function() {
+            if (this.value && document.getElementById('citySelect').value && document.getElementById('yearSelect').value) {
+                analyze();
+            }
+        });
+        
+        document.getElementById('yearSelect').addEventListener('change', function() {
+            if (this.value && document.getElementById('citySelect').value && document.getElementById('crimeSelect').value) {
+                analyze();
+            }
+        });
+    </script>
+</body>
+</html>
